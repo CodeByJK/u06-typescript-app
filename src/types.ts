@@ -34,3 +34,21 @@ export type ParsedList = {
   items: ListItem[];
   skipped: number;
 };
+
+export type SavedStop = {
+  id: number;
+  name: string;
+  walkingMinutes: number;
+};
+
+export type DepartureStatus = "on-time" | "delayed" | "cancelled" | "unknown";
+
+export type Departure = {
+  id: string;
+  line: string;
+  destination: string;
+  scheduledTime: string;
+  expectedTime: string;
+  status: DepartureStatus;
+};
+
