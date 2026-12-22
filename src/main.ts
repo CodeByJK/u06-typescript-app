@@ -1,7 +1,6 @@
 import { fetchJson, urlFor } from "./api";
-import { parseList } from "./parse";
-import { renderList } from "./render";
-import type { ListItem } from "./types";
+import { parseDepartures } from "./parse";
+import type { Departure } from "./types";
 import "./style.css";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken

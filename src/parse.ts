@@ -94,13 +94,39 @@ function parseDeparture(raw: unknown): Departure | null {
   if (!("state" in raw) || typeof raw.state !== "string") {
     return null;
   }
-  
+
   const line = raw.line.designation;
   const scheduledTime = raw.scheduled;
   const expectedTime = raw.expected;
 
-  const status: DepartureStatus =
-    scheduledTime === expectedTime ? "on-time" : "delayed";
+  let status: DepartureStatus;
+
+  switch (raw.state) {
+    case "CANCELLED":
+      status = "cancelled";
+      break;
+
+    default:
+      if (scheduledTime === expectedTime) {
+        status = "on-time";
+      } else {
+        status = "delayed";
+      }
+  }
+  switch (raw.state) {
+    case "CANCELLED":
+      status = "cancelled";
+      break;
+
+    case "EXPECTED":
+    case "ATSTOP":
+    case "NORMALPROGRESS":
+      status = scheduledTime === expectedTime ? "on-time" : "delayed";
+      break;
+
+    default:
+      status = "unknown";
+  }
 
   const id = String(raw.journey.id);
 
@@ -112,40 +138,4 @@ function parseDeparture(raw: unknown): Departure | null {
     expectedTime,
     status,
   };
-}
-
-export function parseList(data: unknown): ParsedList {
-  if (typeof data !== "object" || data === null) {
-    throw new Error("datan är inte ett objekt");
-  }
-  if (!("events" in data) || !Array.isArray(data.events)) {
-    throw new Error("datan innehåller ingen lista med evenemang");
-  }
-
-  // Array.isArray säger bara att det är en lista, inte vad som ligger i den.
-  const rawItems: unknown[] = data.events;
-
-  const items: ListItem[] = [];
-  let skipped = 0;
-
-  for (const raw of rawItems) {
-    const item = parseItem(raw);
-    if (item === null) {
-      skipped += 1;
-    } else {
-      items.push(item);
-    }
-  }
-
-  return { items, skipped };
-}
-
-// Kontrollerar en rad och översätter den. Lämnar tillbaka null om raden inte går att använda.
-function parseItem(raw: unknown): ListItem | null {
-  if (typeof raw !== "object" || raw === null) return null;
-  if (!("id" in raw) || typeof raw.id !== "number") return null;
-  if (!("title" in raw) || typeof raw.title !== "string") return null;
-
-  // Bara det appen använder följer med in. Resten av datan stannar utanför.
-  return { id: raw.id, title: raw.title };
 }
