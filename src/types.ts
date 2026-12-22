@@ -52,3 +52,8 @@ export type Departure = {
   status: DepartureStatus;
 };
 
+export type ParsedDepartures = {
+  departures: Departure[];
+  skipped: number;
+};
+
