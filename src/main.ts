@@ -20,7 +20,8 @@ function find(selector: string): HTMLElement {
 
 function findButton(selector: string): HTMLButtonElement {
   const found = document.querySelector(selector);
-  if (!(found instanceof HTMLButtonElement)) throw new Error(`${selector} är inte en knapp`);
+  if (!(found instanceof HTMLButtonElement))
+    throw new Error(`${selector} är inte en knapp`);
   return found;
 }
 
@@ -35,8 +36,8 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: ListItem[]; skipped: number } = {
-  items: [],
+const state: { departures: Departure[]; skipped: number } = {
+  departures: [],
   skipped: 0,
 };
 
@@ -44,10 +45,12 @@ const state: { items: ListItem[]; skipped: number } = {
 
 // Ritar det som finns i state just nu.
 function render(): void {
-  renderList(el.list, state.items);
+  el.list.replaceChildren();
 
-  const skipped = state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
-  el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
+  const skipped =
+    state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
+
+  el.status.textContent = `Visar ${state.departures.length} avgångar.${skipped}`;
 }
 
 type ButtonState = "idle" | "loading" | "success" | "error";
@@ -80,8 +83,8 @@ async function load(): Promise<void> {
 
   try {
     const data = await fetchJson(url, latency); // utifrån: unknown
-    const parsed = parseList(data); // gränsen: unknown in, appens typer ut
-    state.items = parsed.items; // appen: härifrån litar vi på typerna
+    const parsed = parseDepartures(data); // gränsen: unknown in, appens typer ut
+    state.departures = parsed.departures; // appen: härifrån litar vi på typerna
     state.skipped = parsed.skipped;
 
     render();
