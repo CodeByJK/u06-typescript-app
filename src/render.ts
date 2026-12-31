@@ -33,9 +33,13 @@ function departureToElement(departure: Departure): HTMLLIElement {
 
   const title = document.createElement("h2");
   title.className = "event__title";
-  title.textContent = `${formattedTime} – Linje ${departure.line} mot ${departure.destination} – ${getStatusText(departure.status)}`;
+  title.textContent = `${formattedTime} – Linje ${departure.line} mot ${departure.destination}`;
 
-  li.append(title);
+  const status = document.createElement("span");
+  status.className = `event__status event__status--${departure.status}`;
+  status.textContent = getStatusText(departure.status);
+
+  li.append(title, status);
 
   return li;
 }

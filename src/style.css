@@ -353,3 +353,33 @@ body {
 .event__body:only-child {
   grid-column: 1 / -1;
 }
+
+/* Avgångsstatus */
+.event__status {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.event__status--on-time {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.event__status--delayed {
+  background-color: #ffedd5;
+  color: #9a3412;
+}
+
+.event__status--cancelled {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.event__status--unknown {
+  background-color: #e5e7eb;
+  color: #374151;
+}
