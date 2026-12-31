@@ -2,6 +2,7 @@ import { fetchJson, urlFor } from "./api";
 import { parseDepartures } from "./parse";
 import type { Departure } from "./types";
 import "./style.css";
+import { renderList } from "./render";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
 // Vilken hållplats, när källan är sl: ?site=1002
@@ -45,7 +46,7 @@ const state: { departures: Departure[]; skipped: number } = {
 
 // Ritar det som finns i state just nu.
 function render(): void {
-  el.list.replaceChildren();
+  renderList(el.list, state.departures);
 
   const skipped =
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
