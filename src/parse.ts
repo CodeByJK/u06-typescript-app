@@ -106,18 +106,6 @@ function parseDeparture(raw: unknown): Departure | null {
       status = "cancelled";
       break;
 
-    default:
-      if (scheduledTime === expectedTime) {
-        status = "on-time";
-      } else {
-        status = "delayed";
-      }
-  }
-  switch (raw.state) {
-    case "CANCELLED":
-      status = "cancelled";
-      break;
-
     case "EXPECTED":
     case "ATSTOP":
     case "NORMALPROGRESS":
