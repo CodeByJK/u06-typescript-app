@@ -3,7 +3,23 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { Departure } from "./types";
+import type { Departure, DepartureStatus } from "./types";
+
+function getStatusText(status: DepartureStatus): string {
+  switch (status) {
+    case "on-time":
+      return "I tid";
+
+    case "delayed":
+      return "Försenad";
+
+    case "cancelled":
+      return "Inställd";
+
+    case "unknown":
+      return "Okänd status";
+  }
+}
 
 function departureToElement(departure: Departure): HTMLLIElement {
   const li = document.createElement("li");
@@ -17,7 +33,7 @@ function departureToElement(departure: Departure): HTMLLIElement {
 
   const title = document.createElement("h2");
   title.className = "event__title";
-  title.textContent = `${formattedTime} – Linje ${departure.line} mot ${departure.destination}`;
+  title.textContent = `${formattedTime} – Linje ${departure.line} mot ${departure.destination} – ${getStatusText(departure.status)}`;
 
   li.append(title);
 
