@@ -1,8 +1,9 @@
 import { fetchJson, urlFor } from "./api";
 import { parseDepartures } from "./parse";
-import type { Departure } from "./types";
+import type { Departure, SavedStop } from "./types";
 import "./style.css";
 import { renderList } from "./render";
+import { loadStops } from "./storage";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
 // Vilken hållplats, när källan är sl: ?site=1002
@@ -37,9 +38,14 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { departures: Departure[]; skipped: number } = {
+const state: {
+  departures: Departure[];
+  skipped: number;
+  stops: SavedStop[];
+} = {
   departures: [],
   skipped: 0,
+  stops: loadStops(),
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -52,6 +58,7 @@ function render(): void {
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
 
   el.status.textContent = `Visar ${state.departures.length} avgångar.${skipped}`;
+  el.status.textContent += ` ${state.stops.length} sparade hållplatser.`;
 }
 
 type ButtonState = "idle" | "loading" | "success" | "error";
