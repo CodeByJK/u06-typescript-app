@@ -32,6 +32,10 @@ const el = {
   loadLabel: find(".load-button__label"),
   status: find("#status"),
   list: find("#list"),
+  stopForm: find("#stop-form"),
+  stopName: find("#stop-name"),
+  walkingTime: find("#walking-time"),
+  savedStops: find("#saved-stops"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------

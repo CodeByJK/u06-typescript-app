@@ -57,3 +57,7 @@ export type ParsedDepartures = {
   skipped: number;
 };
 
+export type Stop = {
+  id: number;
+  name: string;
+};

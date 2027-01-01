@@ -25,7 +25,7 @@
 //   - Saknas hela listan kastas ett fel, och appen visar felläget.
 //   - Är en enda rad trasig hoppas den över, och resten visas.
 
-import type { Departure, ParsedDepartures, DepartureStatus } from "./types";
+import type { Departure, ParsedDepartures, DepartureStatus, Stop } from "./types";
 
 export function parseDepartures(data: unknown): ParsedDepartures {
   if (typeof data !== "object" || data === null) {
@@ -126,4 +126,23 @@ function parseDeparture(raw: unknown): Departure | null {
     expectedTime,
     status,
   };
+}
+
+function isStop(value: unknown): value is Stop {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "number" &&
+    "name" in value &&
+    typeof value.name === "string"
+  );
+}
+
+export function parseStops(data: unknown): Stop[] {
+  if (!Array.isArray(data)) {
+    return [];
+  }
+
+  return data.filter(isStop);
 }
