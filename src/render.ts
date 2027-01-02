@@ -3,7 +3,8 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { Departure, DepartureStatus, Stop } from "./types";
+import type { Departure, DepartureStatus, Stop, SavedStop } from "./types";
+
 
 function getStatusText(status: DepartureStatus): string {
   switch (status) {
@@ -77,6 +78,22 @@ export function renderStopResults(
     button.addEventListener("click", () => onSelect(stop));
 
     li.append(button);
+    container.append(li);
+  });
+}
+
+
+export function renderSavedStops(
+  container: HTMLElement,
+  stops: SavedStop[],
+): void {
+  container.replaceChildren();
+
+  stops.forEach((stop) => {
+    const li = document.createElement("li");
+
+    li.textContent = `${stop.name} – ${stop.walkingMinutes} min gångtid`;
+
     container.append(li);
   });
 }

@@ -2,7 +2,7 @@ import { fetchJson, urlFor, fetchAvailableStops } from "./api";
 import { parseDepartures, parseStops } from "./parse";
 import type { Departure, SavedStop, Stop } from "./types";
 import "./style.css";
-import { renderList, renderStopResults } from "./render";
+import { renderList, renderStopResults, renderSavedStops } from "./render";
 import { loadStops as loadSavedStops, saveStops } from "./storage";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
@@ -72,6 +72,8 @@ const state: {
 // Ritar det som finns i state just nu.
 function render(): void {
   renderList(el.list, state.departures);
+
+  renderSavedStops(el.savedStops, state.stops);
 
   const skipped =
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
@@ -158,6 +160,8 @@ el.loadButton.addEventListener("click", () => void load());
 
 void loadStops();
 
+renderSavedStops(el.savedStops, state.stops);
+
 el.stopName.addEventListener("input", () => {
   const query = el.stopName.value;
   const results = searchStops(query);
@@ -187,4 +191,5 @@ el.stopForm.addEventListener("submit", (event) => {
 
   state.stops.push(savedStop);
   saveStops(state.stops);
+  renderSavedStops(el.savedStops, state.stops);
 });
