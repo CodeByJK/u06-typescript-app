@@ -1,6 +1,6 @@
 import { fetchJson, urlFor } from "./api";
-import { parseDepartures } from "./parse";
-import type { Departure, SavedStop } from "./types";
+import { parseDepartures, parseStops } from "./parse";
+import type { Departure, SavedStop, Stop } from "./types";
 import "./style.css";
 import { renderList } from "./render";
 import { loadStops } from "./storage";
@@ -46,10 +46,12 @@ const state: {
   departures: Departure[];
   skipped: number;
   stops: SavedStop[];
+  availableStops: Stop[];
 } = {
   departures: [],
   skipped: 0,
   stops: loadStops(),
+  availableStops: [],
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -75,6 +77,22 @@ const BUTTON_LABEL: Record<ButtonState, string> = {
 };
 
 let resetTimer: number | undefined;
+
+async function loadAvailableStops(): Promise<void> {
+  try {
+    const response = await fetch("/data/sites.json");
+
+    if (!response.ok) {
+      throw new Error("Kunde inte hämta hållplatser.");
+    }
+
+    const data: unknown = await response.json();
+
+    state.availableStops = parseStops(data);
+  } catch (error) {
+    console.error("Fel vid hämtning av hållplatser:", error);
+  }
+}
 
 // TypeScript säger bara vilket läge knappen är i. style.css bestämmer hur läget ser ut.
 function setButtonState(buttonState: ButtonState): void {
@@ -112,3 +130,5 @@ async function load(): Promise<void> {
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
 el.loadButton.addEventListener("click", () => void load());
+
+void loadAvailableStops();
