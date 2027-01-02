@@ -3,7 +3,7 @@ import { parseDepartures, parseStops } from "./parse";
 import type { Departure, SavedStop, Stop } from "./types";
 import "./style.css";
 import { renderList, renderStopResults } from "./render";
-import { loadStops as loadSavedStops } from "./storage";
+import { loadStops as loadSavedStops, saveStops } from "./storage";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
 // Vilken hållplats, när källan är sl: ?site=1002
@@ -58,11 +58,13 @@ const state: {
   skipped: number;
   stops: SavedStop[];
   availableStops: Stop[];
+  selectedStop: Stop | null;
 } = {
   departures: [],
   skipped: 0,
   stops: loadSavedStops(),
   availableStops: [],
+  selectedStop: null,
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -90,6 +92,12 @@ function searchStops(query: string): Stop[] {
     .slice(0, 10);
 }
 
+function selectStop(stop: Stop): void {
+  state.selectedStop = stop;
+  el.stopName.value = stop.name;
+
+  renderStopResults(el.stopResults, [], selectStop);
+}
 
 type ButtonState = "idle" | "loading" | "success" | "error";
 
@@ -154,5 +162,29 @@ el.stopName.addEventListener("input", () => {
   const query = el.stopName.value;
   const results = searchStops(query);
 
-  renderStopResults(el.stopResults, results);
+  renderStopResults(el.stopResults, results, selectStop);
+});
+
+
+el.stopForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (state.selectedStop === null) {
+    return;
+  }
+
+  const walkingMinutes = Number(el.walkingTime.value);
+
+  if (!Number.isInteger(walkingMinutes) || walkingMinutes < 1) {
+    return;
+  }
+
+  const savedStop: SavedStop = {
+    id: state.selectedStop.id,
+    name: state.selectedStop.name,
+    walkingMinutes,
+  };
+
+  state.stops.push(savedStop);
+  saveStops(state.stops);
 });

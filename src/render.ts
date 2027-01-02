@@ -63,6 +63,7 @@ export function renderList(
 export function renderStopResults(
   container: HTMLElement,
   results: Stop[],
+  onSelect: (stop: Stop) => void,
 ): void {
   container.replaceChildren();
 
@@ -72,6 +73,8 @@ export function renderStopResults(
 
     button.type = "button";
     button.textContent = stop.name;
+
+    button.addEventListener("click", () => onSelect(stop));
 
     li.append(button);
     container.append(li);
