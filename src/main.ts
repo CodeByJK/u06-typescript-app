@@ -2,7 +2,7 @@ import { fetchJson, urlFor } from "./api";
 import { parseDepartures, parseStops } from "./parse";
 import type { Departure, SavedStop, Stop } from "./types";
 import "./style.css";
-import { renderList } from "./render";
+import { renderList, renderStopResults } from "./render";
 import { loadStops } from "./storage";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
@@ -90,6 +90,7 @@ function searchStops(query: string): Stop[] {
     .slice(0, 10);
 }
 
+
 type ButtonState = "idle" | "loading" | "success" | "error";
 
 const BUTTON_LABEL: Record<ButtonState, string> = {
@@ -160,5 +161,5 @@ el.stopName.addEventListener("input", () => {
   const query = el.stopName.value;
   const results = searchStops(query);
 
-  console.log(results);
+  renderStopResults(el.stopResults, results);
 });
