@@ -1,9 +1,9 @@
-import { fetchJson, urlFor } from "./api";
+import { fetchJson, urlFor, fetchAvailableStops } from "./api";
 import { parseDepartures, parseStops } from "./parse";
 import type { Departure, SavedStop, Stop } from "./types";
 import "./style.css";
 import { renderList, renderStopResults } from "./render";
-import { loadStops } from "./storage";
+import { loadStops as loadSavedStops } from "./storage";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
 // Vilken hållplats, när källan är sl: ?site=1002
@@ -61,7 +61,7 @@ const state: {
 } = {
   departures: [],
   skipped: 0,
-  stops: loadStops(),
+  stops: loadSavedStops(),
   availableStops: [],
 };
 
@@ -102,16 +102,9 @@ const BUTTON_LABEL: Record<ButtonState, string> = {
 
 let resetTimer: number | undefined;
 
-async function loadAvailableStops(): Promise<void> {
+async function loadStops(): Promise<void> {
   try {
-    const response = await fetch("/data/sites.json");
-
-    if (!response.ok) {
-      throw new Error("Kunde inte hämta hållplatser.");
-    }
-
-    const data: unknown = await response.json();
-
+    const data = await fetchAvailableStops();
     state.availableStops = parseStops(data);
   } catch (error) {
     console.error("Fel vid hämtning av hållplatser:", error);
@@ -155,7 +148,7 @@ async function load(): Promise<void> {
 
 el.loadButton.addEventListener("click", () => void load());
 
-void loadAvailableStops();
+void loadStops();
 
 el.stopName.addEventListener("input", () => {
   const query = el.stopName.value;

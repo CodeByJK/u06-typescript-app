@@ -40,3 +40,14 @@ export async function fetchJson(url: string, latency: number): Promise<unknown> 
   const data: unknown = await response.json();
   return data;
 }
+
+
+export async function fetchAvailableStops(): Promise<unknown> {
+  const response = await fetch("/data/sites.json");
+
+  if (!response.ok) {
+    throw new Error("Kunde inte hämta hållplatser.");
+  }
+
+  return await response.json();
+}
