@@ -73,7 +73,12 @@ const state: {
 function render(): void {
   renderList(el.list, state.departures);
 
-  renderSavedStops(el.savedStops, state.stops);
+  renderSavedStops(
+  el.savedStops,
+  state.stops,
+  selectSavedStop,
+  removeStop,
+);
 
   const skipped =
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
@@ -99,6 +104,22 @@ function selectStop(stop: Stop): void {
   el.stopName.value = stop.name;
 
   renderStopResults(el.stopResults, [], selectStop);
+}
+
+function removeStop(id: number): void {
+  state.stops = state.stops.filter((stop) => stop.id !== id);
+
+  saveStops(state.stops);
+  renderSavedStops(
+  el.savedStops,
+  state.stops,
+  selectSavedStop,
+  removeStop,
+);
+}
+
+function selectSavedStop(stop: SavedStop): void {
+  void load(stop);
 }
 
 type ButtonState = "idle" | "loading" | "success" | "error";
@@ -135,11 +156,12 @@ function setButtonState(buttonState: ButtonState): void {
 }
 
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
-async function load(): Promise<void> {
+async function load(stop?: SavedStop): Promise<void> {
   setButtonState("loading");
 
   try {
-    const data = await fetchJson(url, latency); // utifrån: unknown
+    const selectedUrl = stop ? urlFor("sl", String(stop.id)) : url;
+    const data = await fetchJson(selectedUrl, latency); // utifrån: unknown
     const parsed = parseDepartures(data); // gränsen: unknown in, appens typer ut
     state.departures = parsed.departures; // appen: härifrån litar vi på typerna
     state.skipped = parsed.skipped;
@@ -160,7 +182,12 @@ el.loadButton.addEventListener("click", () => void load());
 
 void loadStops();
 
-renderSavedStops(el.savedStops, state.stops);
+renderSavedStops(
+  el.savedStops,
+  state.stops,
+  selectSavedStop,
+  removeStop,
+);
 
 el.stopName.addEventListener("input", () => {
   const query = el.stopName.value;
@@ -168,7 +195,6 @@ el.stopName.addEventListener("input", () => {
 
   renderStopResults(el.stopResults, results, selectStop);
 });
-
 
 el.stopForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -191,5 +217,10 @@ el.stopForm.addEventListener("submit", (event) => {
 
   state.stops.push(savedStop);
   saveStops(state.stops);
-  renderSavedStops(el.savedStops, state.stops);
+  renderSavedStops(
+  el.savedStops,
+  state.stops,
+  selectSavedStop,
+  removeStop,
+);
 });

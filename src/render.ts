@@ -5,7 +5,6 @@
 
 import type { Departure, DepartureStatus, Stop, SavedStop } from "./types";
 
-
 function getStatusText(status: DepartureStatus): string {
   switch (status) {
     case "on-time":
@@ -45,10 +44,7 @@ function departureToElement(departure: Departure): HTMLLIElement {
   return li;
 }
 
-export function renderList(
-  listEl: HTMLElement,
-  departures: Departure[],
-): void {
+export function renderList(listEl: HTMLElement, departures: Departure[]): void {
   if (departures.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";
@@ -59,7 +55,6 @@ export function renderList(
 
   listEl.replaceChildren(...departures.map(departureToElement));
 }
-
 
 export function renderStopResults(
   container: HTMLElement,
@@ -82,17 +77,33 @@ export function renderStopResults(
   });
 }
 
-
 export function renderSavedStops(
   container: HTMLElement,
   stops: SavedStop[],
+  onSelect: (stop: SavedStop) => void,
+  onRemove: (id: number) => void,
 ): void {
   container.replaceChildren();
 
   stops.forEach((stop) => {
     const li = document.createElement("li");
 
-    li.textContent = `${stop.name} – ${stop.walkingMinutes} min gångtid`;
+    const selectButton = document.createElement("button");
+
+    selectButton.type = "button";
+    selectButton.textContent = "Visa avgångar";
+
+    selectButton.addEventListener("click", () => onSelect(stop));
+
+    const removeButton = document.createElement("button");
+
+    removeButton.type = "button";
+    removeButton.textContent = "Ta bort";
+
+    removeButton.addEventListener("click", () => onRemove(stop.id));
+    li.textContent = `${stop.name} – ${stop.walkingMinutes} min gångtid `;
+
+    li.append(selectButton, removeButton);
 
     container.append(li);
   });
