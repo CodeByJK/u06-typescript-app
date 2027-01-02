@@ -27,14 +27,25 @@ function findButton(selector: string): HTMLButtonElement {
   return found;
 }
 
+function findInput(selector: string): HTMLInputElement {
+  const found = document.querySelector(selector);
+
+  if (!(found instanceof HTMLInputElement)) {
+    throw new Error(`${selector} är inte ett input-fält`);
+  }
+
+  return found;
+}
+
 const el = {
   loadButton: findButton("#load-button"),
   loadLabel: find(".load-button__label"),
   status: find("#status"),
   list: find("#list"),
   stopForm: find("#stop-form"),
-  stopName: find("#stop-name"),
-  walkingTime: find("#walking-time"),
+  stopName: findInput("#stop-name"),
+  walkingTime: findInput("#walking-time"),
+  stopResults: find("#stop-results"),
   savedStops: find("#saved-stops"),
 };
 
@@ -65,6 +76,18 @@ function render(): void {
 
   el.status.textContent = `Visar ${state.departures.length} avgångar.${skipped}`;
   el.status.textContent += ` ${state.stops.length} sparade hållplatser.`;
+}
+
+function searchStops(query: string): Stop[] {
+  const search = query.toLowerCase().trim();
+
+  if (search.length < 2) {
+    return [];
+  }
+
+  return state.availableStops
+    .filter((stop) => stop.name.toLowerCase().includes(search))
+    .slice(0, 10);
 }
 
 type ButtonState = "idle" | "loading" | "success" | "error";
@@ -132,3 +155,10 @@ async function load(): Promise<void> {
 el.loadButton.addEventListener("click", () => void load());
 
 void loadAvailableStops();
+
+el.stopName.addEventListener("input", () => {
+  const query = el.stopName.value;
+  const results = searchStops(query);
+
+  console.log(results);
+});
